@@ -54,13 +54,15 @@ function rapikan(bita, tema, bahasa) {
   const isi = unzipSync(bita), ganti = (jalur, f) => { isi[jalur] = strToU8(f(strFromU8(isi[jalur]))); }, balik = Object.fromEntries(Object.entries(SKEMA).map(([k, v]) => [tema[k], v]).reverse());
   const pakaiSkema = (s) => s.replace(/<a:srgbClr val="([\dA-F]{6})"(\/>|>([\s\S]*?)<\/a:srgbClr>)/g, (u, h, _, dalam) => (balik[h] ? (dalam === undefined ? `<a:schemeClr val="${balik[h]}"/>` : `<a:schemeClr val="${balik[h]}">${dalam}</a:schemeClr>`) : u));
   ganti('ppt/theme/theme1.xml', (s) => { const w = (t, k) => `<a:${t}><a:srgbClr val="${tema[k]}"/></a:${t}>`; return s.replace(/<a:clrScheme[\s\S]*?<\/a:clrScheme>/, `<a:clrScheme name="${tema.nama}">${w('dk1', 'dk1')}${w('lt1', 'lt1')}${w('dk2', 'dk2')}${w('lt2', 'lt2')}${[1, 2, 3, 4, 5, 6].map((i) => w(`accent${i}`, `a${i}`)).join('')}${w('hlink', 'a1')}${w('folHlink', 'a5')}</a:clrScheme>`).replace(/(<a:theme [^>]*name=")[^"]*"/, `$1${tema.nama}"`); });
-  /** Urutan standar satu seri: titik berwarna dulu, baru angka. Label kategorinya satu tingkat, jadi cukup daftar biasa */
+  /** Urutan standar satu seri: titik berwarna dulu, baru angka. Label kategorinya satu tingkat, jadi cukup daftar biasa. Grafik batang juga hanya boleh menyebut dua sumbu */
   const seri = (s) => { const titik = s.match(/<c:dPt>[\s\S]*?<\/c:dPt>/g) || []; let h = s; for (const t of titik) h = h.replace(t, ''); return h.replace('<c:dLbls>', `${titik.join('')}<c:dLbls>`).replace(/<(\/?)c:multiLvlStrRef>/g, '<$1c:strRef>').replace(/<(\/?)c:multiLvlStrCache>/g, '<$1c:strCache>').replace(/<\/?c:lvl>/g, '').replace(/<c:pt idx="\d+"><c:v><\/c:v><\/c:pt>/g, ''); };      // titik kosong tidak ditulis sama sekali
+  /** Sifat paragraf hanya boleh ditulis sekali di awal paragraf, sedangkan pustakanya menulis ulang di tiap potongan tulisan */
+  const paragraf = (s) => s.replace(/<a:p>([\s\S]*?)<\/a:p>/g, (u, dalam) => { const sifat = dalam.match(/<a:pPr\b[^>]*\/>|<a:pPr\b[\s\S]*?<\/a:pPr>/g); if (!sifat) return u; for (const x of sifat) dalam = dalam.replace(x, ''); return `<a:p>${sifat[0]}${dalam}</a:p>`; });
   for (const jalur of Object.keys(isi)) {
     if (jalur.endsWith('/')) { delete isi[jalur]; continue; }      // entri folder kosong bisa membuat berkas ditolak penyimpanan awan
-    if (/^ppt\/charts\/chart\d+\.xml$/.test(jalur)) ganti(jalur, (s) => pakaiSkema(s).replace(/<c:ser>[\s\S]*?<\/c:ser>/g, seri).replace(/<c:dLbls>[\s\S]*?<\/c:dLbls>/g, (x) => x.replace('<a:bodyPr/>', '<a:bodyPr wrap="none" lIns="38100" tIns="19050" rIns="38100" bIns="19050" anchor="ctr"><a:spAutoFit/></a:bodyPr>')));
+    if (/^ppt\/charts\/chart\d+\.xml$/.test(jalur)) ganti(jalur, (s) => pakaiSkema(s).replace(/<c:ser>[\s\S]*?<\/c:ser>/g, seri).replace(/(<c:axId val="\d+"\/>\s*<c:axId val="\d+"\/>)\s*<c:axId val="\d+"\/>/g, '$1').replace(/<c:dLbls>[\s\S]*?<\/c:dLbls>/g, (x) => x.replace('<a:bodyPr/>', '<a:bodyPr wrap="none" lIns="38100" tIns="19050" rIns="38100" bIns="19050" anchor="ctr"><a:spAutoFit/></a:bodyPr>')));
     if (/^ppt\/(slides|slideLayouts|slideMasters)\/[^/]+\.xml$/.test(jalur)) ganti(jalur, pakaiSkema);
-    if (/^ppt\/(slides|slideLayouts|slideMasters|notesSlides|charts)\/[^/]+\.xml$/.test(jalur)) ganti(jalur, (s) => s.replace(/lang="en-US"/g, `lang="${bahasa}"`));
+    if (/^ppt\/(slides|slideLayouts|slideMasters|notesSlides|notesMasters|charts)\/[^/]+\.xml$/.test(jalur)) ganti(jalur, (s) => paragraf(s).replace(/lang="en-US"/g, `lang="${bahasa}"`));
   }
   return zipSync(isi, { level: 6 });
 }

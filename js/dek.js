@@ -18,8 +18,8 @@ export const TEMA = {
 const LAIN = { 0x2013: 556, 0x2014: 1000, 0x2018: 222, 0x2019: 222, 0x201C: 333, 0x201D: 333, 0x2026: 1000 }, HURUF = { biasa: BIASA, tebal: TEBAL, judul: SERIF };
 export const lebarTeks = (s, u, f = 'biasa') => { let n = 0; for (const c of s) { const k = c.codePointAt(0); n += HURUF[f][k - 32] ?? LAIN[k] ?? 1000; } return n / 1000 * u / 72; };
 const barisTeks = (s, u, f, lebar) => { let n = 1, kini = 0; const spasi = lebarTeks(' ', u, f); for (const k of s.split(' ')) { const l = lebarTeks(k, u, f); if (kini && kini + spasi + l > lebar) { n++; kini = l; } else kini += (kini ? spasi : 0) + l; if (l > lebar) n += Math.floor(l / lebar); } return n; };
-/** Memotong nama yang kepanjangan */
-const potong = (s, lebar, u, f) => { if (lebarTeks(s, u, f) <= lebar) return s; let t = [...s]; while (t.length > 1 && lebarTeks(`${t.join('')}…`, u, f) > lebar) t.pop(); return `${t.join('').trimEnd()}…`; };
+/** Memotong nama yang kepanjangan. Kata terakhir yang pendek dipertahankan, karena biasanya itu pembedanya: "Cabang Pusat Perb… 12" */
+const potong = (s, lebar, u, f) => { if (lebarTeks(s, u, f) <= lebar) return s; const akhir = /\S \S{1,6}$/.test(s) ? s.slice(s.lastIndexOf(' ')) : '', t = [...s.slice(0, s.length - akhir.length)]; while (t.length > 1 && lebarTeks(`${t.join('')}…${akhir}`, u, f) > lebar) t.pop(); return `${t.join('').trimEnd()}…${akhir}`; };
 /** Ukuran huruf terbesar yang membuat tulisan cukup dalam sekian baris */
 const muat = (s, lebar, baris, besar, kecil, f) => { let u = besar; while (u > kecil && barisTeks(s, u, f, lebar * .97) > baris) u -= 1; return u; };
 /** Judul dua baris dipecah setelah koma atau di tengah, supaya baris keduanya tidak tinggal satu kata */

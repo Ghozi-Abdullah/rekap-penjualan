@@ -24,9 +24,9 @@ const KATEGORI = {
 const INGGRIS = {
   'Dapur': 'Kitchen', 'Penyimpanan': 'Storage', 'Kamar tidur': 'Bedroom', 'Kebersihan': 'Cleaning', 'Lampu': 'Lighting', 'Dekorasi': 'Decor',
   'Wajan anti lengket 28 cm': 'Nonstick pan 28 cm', 'Panci set 3 ukuran': '3-piece pot set', 'Rak bumbu putar': 'Rotating spice rack', 'Talenan bambu': 'Bamboo cutting board', 'Kotak makan 4 sekat': '4-section lunch box', 'Pisau dapur isi 5': '5-piece knife set',
-  'Kotak simpan 30 liter': '30-liter storage box', 'Rak susun 4 tingkat': '4-tier shelf', 'Keranjang rotan': 'Rattan basket', 'Gantungan baju isi 10': '10-pack hangers', 'Lemari plastik 4 laci': '4-drawer cabinet',
+  'Kotak simpan 30 liter': 'Storage box 30 liter', 'Rak susun 4 tingkat': '4-tier shelf', 'Keranjang rotan': 'Rattan basket', 'Gantungan baju isi 10': '10-pack hangers', 'Lemari plastik 4 laci': '4-drawer cabinet',
   'Seprai katun 160x200': 'Cotton sheet 160x200', 'Bantal tidur': 'Pillow', 'Selimut tebal': 'Thick blanket', 'Tirai jendela': 'Curtain',
-  'Alat pel putar': 'Spin mop', 'Sapu dan pengki': 'Broom and dustpan', 'Tempat sampah pedal 12 liter': '12-liter pedal bin', 'Lap mikrofiber isi 5': '5-pack microfiber cloths',
+  'Alat pel putar': 'Spin mop', 'Sapu dan pengki': 'Broom and dustpan', 'Tempat sampah pedal 12 liter': 'Pedal bin 12 liter', 'Lap mikrofiber isi 5': '5-pack microfiber cloths',
   'Lampu meja belajar': 'Desk lamp', 'Lampu tidur': 'Night lamp', 'Bohlam LED isi 3': '3-pack LED bulbs', 'Lampu gantung': 'Pendant lamp',
   'Jam dinding': 'Wall clock', 'Cermin bulat 60 cm': 'Round mirror 60 cm', 'Vas keramik': 'Ceramic vase', 'Karpet 120x160': 'Rug 120x160', 'Bingkai foto isi 3': '3-pack photo frames',
 };
