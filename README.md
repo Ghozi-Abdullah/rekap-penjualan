@@ -2,7 +2,7 @@
 
 Mengubah file penjualan toko (Excel atau CSV) menjadi presentasi PowerPoint enam slide bergaya konsultan. Semuanya dihitung di browser, jadi datanya tidak dikirim ke mana pun.
 
-**Situs:** https://ghozi-abdullah.github.io/rekap-penjualan/ (ada juga [versi bahasa Inggris](https://ghozi-abdullah.github.io/rekap-penjualan/?lang=en))
+**Situs:** https://ghozi-abdullah.github.io/portfolio-ghozi-abdullah/rekap-penjualan/ (ada juga [versi bahasa Inggris](https://ghozi-abdullah.github.io/portfolio-ghozi-abdullah/rekap-penjualan/?lang=en))
 
 ![Enam slide hasil Rekap Penjualan](assets/img/slide.jpg)
 
