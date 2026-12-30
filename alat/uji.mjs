@@ -1,0 +1,19 @@
+// Uji cepat tanpa browser: node alat/uji.mjs
+import { readFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+import { bacaBerkas, bacaAngka, bacaTanggal, tebakUrutan } from '../js/baca.js';
+import { kenali, kenaliContoh, susun, cukup } from '../js/kolom.js';
+import { hitung, daftarBulan } from '../js/hitung.js';
+import { susunDek, LEBAR, TINGGI } from '../js/dek.js';
+import { buatContoh } from '../js/contoh.js';
+
+const tgl = (v, u) => { const t = bacaTanggal(v, u); return t && new Date(t.ms).toISOString().slice(0, 10); }, berkas = (n) => new Uint8Array(readFileSync(new URL(`../contoh/${n}`, import.meta.url))), csv = (s) => bacaBerkas(new TextEncoder().encode(s), 'uji.csv');
+const uji = (nama, f) => { try { f(); console.log('lulus ', nama); } catch (g) { console.log('GAGAL ', nama, '\n', g.message); process.exitCode = 1; } };
+
+uji('angka', () => { for (const [s, n] of [['Rp 1.250.000', 1250000], ['1,250,000.50', 1250000.5], ['1.250,5', 1250.5], ['Rp189.000,-', 189000], ['(2.000)', -2000], ['-15', -15], ['12,5', 12.5], ['1.000', 1000], [42, 42]]) assert.equal(bacaAngka(s), n, s); assert.ok(Number.isNaN(bacaAngka('gratis'))); });
+uji('tanggal', () => { for (const [s, t] of [['28/11/2026', '2026-11-28'], ['2026-11-28 10:20', '2026-11-28'], ['28 Nov 2026', '2026-11-28'], ['Sabtu, 28 November 2026', '2026-11-28'], ['Agustus 2026', '2026-08-01'], ['28-11-26', '2026-11-28'], [20261128, '2026-11-28'], [46354, '2026-11-28'], ['31/02/2026', null], ['kemarin', null]]) assert.equal(tgl(s), t, String(s)); assert.equal(tgl('11/28/2026', 'mdy'), '2026-11-28'); assert.equal(tebakUrutan(['11/28/2026', '01/02/2026']), 'mdy'); });
+uji('contoh Excel sama dengan data di website', () => { for (const [n, b] of [['contoh-penjualan-toko.xlsx', 'id'], ['sample-store-sales.xlsx', 'en']]) { const a = hitung(susun(kenali(bacaBerkas(berkas(n), n)))), c = hitung(susun(kenaliContoh(buatContoh(b)))); assert.deepEqual(a, c); assert.equal(a.kini.omzet, 309004000); assert.equal(a.kini.transaksi, 1130); } });
+uji('templat kosong terbaca', () => { for (const n of ['templat-penjualan.xlsx', 'sales-template.xlsx']) { const k = kenali(bacaBerkas(berkas(n), n)); assert.ok(cukup(k.peta)); assert.equal(susun(k).n, 3); } });
+uji('jumlah tiap bagian sama dengan totalnya', () => { const R = hitung(susun(kenaliContoh(buatContoh()))), j = (a, k) => a.reduce((t, x) => t + x[k], 0); assert.equal(j(R.cabang, 'kini'), R.kini.omzet); assert.equal(j(R.kategori, 'kini'), R.kini.omzet); assert.equal(j(R.kategori, 'lalu'), R.lalu.omzet); assert.equal(j(R.cabang, 'target'), R.kini.target); });
+uji('bulan yang belum penuh dibandingkan dengan tanggal yang sama', () => { const baris = ['Tanggal,Total']; for (let d = 1; d <= 31; d++) baris.push(`${d}/10/2026,100`); for (let d = 1; d <= 10; d++) baris.push(`${d}/11/2026,150`); const data = susun(kenali(csv(baris.join('\n')))), nov = daftarBulan(data).daftar.at(-1); assert.equal(nov.penuh, false); const R = hitung(data, nov.kunci); assert.equal(R.kini.omzet, 1500); assert.equal(R.lalu.omzet, 1000); assert.equal(hitung(data).bulan, nov.kunci - 1); });
+uji('isi slide tidak keluar dari bidangnya', () => { for (const bahasa of ['id', 'en']) { const data = susun(kenaliContoh(buatContoh(bahasa))), { daftar } = daftarBulan(data); for (const { kunci } of daftar) { const dek = susunDek(hitung(data, kunci), { toko: 'Toko Contoh', bahasa, tema: 'biru', baris: data.n, awal: data.hari[0], akhir: data.hari.at(-1) }); for (const s of dek.slide) for (const b of s.benda) { assert.ok([b.x, b.y, b.w, b.h].every(Number.isFinite), `${s.id} ${b.nama}`); assert.ok(b.x >= -.01 && b.y >= -.01 && b.x + b.w <= LEBAR + .01 && b.y + b.h <= TINGGI + .01, `${s.id} ${b.nama} keluar slide`); assert.ok(!JSON.stringify(b.par || b.baris || '').match(/NaN|undefined|null juta|Infinity/), `${s.id} ${b.nama}`); } } } });
